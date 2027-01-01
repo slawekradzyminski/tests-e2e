@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { shippingAddress, fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/commerce';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { shippingAddress, fixtures as testFixtures } from '../../fixtures/ui/commerce';
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["profilePage","account"]))('saves personal information and both assistant prompts across reload', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ profilePage, account, agent }) => {
+test('saves personal information and both assistant prompts across reload', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ profilePage, account, agent }) => {
   // given
   const details = { email: `updated-${account.user.email}`, firstName: 'Updated', lastName: 'Customer' };
   await profilePage.open();
@@ -30,7 +28,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await profilePage.expectPromptMeaningWithAgent(agent);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["profilePage","orderDetailsPage","order","product"]))('filters order history and opens the matching order', { tags: ['ai', 'scale'] }, async ({ profilePage, orderDetailsPage, order, product, agent }) => {
+test('filters order history and opens the matching order', { tags: ['ai', 'scale'] }, async ({ profilePage, orderDetailsPage, order, product, agent }) => {
   // given
   await profilePage.open();
   await profilePage.expectOrder(order);

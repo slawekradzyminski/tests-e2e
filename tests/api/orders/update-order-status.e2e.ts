@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/commerce';
+import { fixtures as testFixtures } from '../../../fixtures/api/commerce';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { UpdateOrderStatusClient } from '../../../clients/orders/update-order-status-client';
 import { GetOrderClient } from '../../../clients/orders/get-order-client';
@@ -22,7 +20,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     product = new GetProductByIdClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order","adminToken"]))('should persist payment shipping and delivery as admin - 200', async ({ commerce, order, adminToken }) => {
+  test('should persist payment shipping and delivery as admin - 200', async ({ commerce, order, adminToken }) => {
     // given
     const id = order.id;
 
@@ -44,7 +42,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(3);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order","adminToken"]))('should restore stock when admin sets cancelled - 200', async ({ commerce, order, adminToken }) => {
+  test('should restore stock when admin sets cancelled - 200', async ({ commerce, order, adminToken }) => {
     // given
     const id = order.id;
 
@@ -60,7 +58,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(5);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order","adminToken"]))('should reject cancellation after delivery without changing stock - 400', async ({ commerce, order, adminToken }) => {
+  test('should reject cancellation after delivery without changing stock - 400', async ({ commerce, order, adminToken }) => {
     // given
     expect((await status.update(order.id, 'DELIVERED', adminToken)).status()).toBe(200);
 
@@ -75,7 +73,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(3);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order"]))('should reject missing, invalid and tampered credentials - 401', async ({ commerce, order }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ commerce, order }) => {
     // given
     const token = commerce.user.token;
     for (const { name, token: rejectedToken, message } of unauthorizedCases(token)) {
@@ -90,7 +88,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order"]))('should forbid clients from changing their own order status - 403', async ({ commerce, order }) => {
+  test('should forbid clients from changing their own order status - 403', async ({ commerce, order }) => {
     // given
     const id = order.id;
 
@@ -106,7 +104,7 @@ test.describe('PUT /api/v1/orders/{id}/status', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(3);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should return not found for a missing order - 404', async ({ adminToken }) => {
+  test('should return not found for a missing order - 404', async ({ adminToken }) => {
     // given
     const id = -1;
 

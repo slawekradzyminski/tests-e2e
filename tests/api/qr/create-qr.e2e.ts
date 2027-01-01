@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { CreateQrClient } from '../../../clients/qr/create-qr-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import type { CreateQrDto } from '../../../types/qr';
@@ -33,7 +31,7 @@ test.describe('POST /api/v1/qr/create', () => {
   ];
 
   for (const { name, payload } of validCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))(`should generate a PNG for ${name} - 200`, async ({ account }) => {
+    test(`should generate a PNG for ${name} - 200`, async ({ account }) => {
       // given
       const token = account.token;
 
@@ -49,7 +47,7 @@ test.describe('POST /api/v1/qr/create', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject blank text - 400', async ({ account }) => {
+  test('should reject blank text - 400', async ({ account }) => {
     // given
     const payload = { text: '   ' };
 
@@ -61,7 +59,7 @@ test.describe('POST /api/v1/qr/create', () => {
     expect(await response.json()).toEqual({ text: 'Text is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject a missing text property - 400', async ({ account }) => {
+  test('should reject a missing text property - 400', async ({ account }) => {
     // given
     const payload = {};
 
@@ -73,7 +71,7 @@ test.describe('POST /api/v1/qr/create', () => {
     expect(await response.json()).toEqual({ text: 'Text is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized requests - 401', async ({ account }) => {
+  test('should reject unauthorized requests - 401', async ({ account }) => {
     // given
     const payload: CreateQrDto = { text: 'Training QR' };
 

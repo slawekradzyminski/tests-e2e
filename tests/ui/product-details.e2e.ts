@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/commerce';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { fixtures as testFixtures } from '../../fixtures/ui/commerce';
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productDetailsPage","cartPage","product","account"]))('adds, updates and removes a product from its detail screen', { tags: ['ai', 'scale'] }, async ({ productDetailsPage, cartPage, product, account, agent }) => {
+test('adds, updates and removes a product from its detail screen', { tags: ['ai', 'scale'] }, async ({ productDetailsPage, cartPage, product, account, agent }) => {
   // given
   await productDetailsPage.open(product.id);
   await productDetailsPage.expectProduct(product);
@@ -44,7 +42,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await cartPage.expectPersistedItems(account.token, []);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productDetailsPage","cartPage","shop","account"]))('prevents adding an out-of-stock product', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ productDetailsPage, cartPage, shop, account, agent }) => {
+test('prevents adding an out-of-stock product', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ productDetailsPage, cartPage, shop, account, agent }) => {
   // given
   const product = await shop.createProduct({ stockQuantity: 0 });
 
@@ -59,7 +57,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await cartPage.expectPersistedItems(account.token, []);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productDetailsPage","productsPage","deletedProduct"]))('offers catalog recovery when a product is no longer available', { tags: ['ai', 'scale'] }, async ({ productDetailsPage, productsPage, deletedProduct, agent }) => {
+test('offers catalog recovery when a product is no longer available', { tags: ['ai', 'scale'] }, async ({ productDetailsPage, productsPage, deletedProduct, agent }) => {
   // given
   await productDetailsPage.open(deletedProduct.id);
   await productDetailsPage.expectUnavailable();

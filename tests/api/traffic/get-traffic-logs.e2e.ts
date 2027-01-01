@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { GetTrafficInfoClient } from '../../../clients/traffic/get-traffic-info-client';
 import { GetTrafficLogsClient } from '../../../clients/traffic/get-traffic-logs-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
@@ -22,7 +20,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
   });
 
   for (const role of ['admin', 'client'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","account"]))(`should filter and paginate the isolated session as ${role} - 200`, async ({ adminToken, account }) => {
+    test(`should filter and paginate the isolated session as ${role} - 200`, async ({ adminToken, account }) => {
       // given
       const token = role === 'admin' ? adminToken : account.token;
       const sessionId = `traffic-logs-${randomUUID()}`;
@@ -60,7 +58,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should exclude captured traffic when a filter does not match - 200', async ({ adminToken }) => {
+  test('should exclude captured traffic when a filter does not match - 200', async ({ adminToken }) => {
     // given
     const sessionId = `traffic-filter-${randomUUID()}`;
     expect((await infoClient.get(adminToken, sessionId)).status()).toBe(200);
@@ -80,7 +78,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should clamp both page size boundaries - 200', async ({ adminToken }) => {
+  test('should clamp both page size boundaries - 200', async ({ adminToken }) => {
     // given
     const sessionId = `traffic-size-${randomUUID()}`;
 
@@ -101,7 +99,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
   ];
 
   for (const { name, query, error } of invalidQueries) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))(`should reject ${name} - 400`, async ({ adminToken }) => {
+    test(`should reject ${name} - 400`, async ({ adminToken }) => {
       // given
       const sessionId = `traffic-invalid-${randomUUID()}`;
 
@@ -114,7 +112,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should require a valid session header - 400', async ({ adminToken }) => {
+  test('should require a valid session header - 400', async ({ adminToken }) => {
     // given
     const sessionId = undefined;
 
@@ -126,7 +124,7 @@ test.describe('GET /api/v1/traffic/logs', () => {
     expect(await response.json()).toEqual({ error: 'A valid X-Client-Session-Id header is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
     // given
     const sessionId = `traffic-auth-${randomUUID()}`;
 

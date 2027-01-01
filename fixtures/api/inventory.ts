@@ -1,7 +1,7 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from './product';
+import { fixtures as baseFixtures } from './product';
 import { CreateProductClient } from '../../clients/products/create-product-client';
 import { ProductGenerator } from '../../generators/product-generator';
 import type { ProductDto } from '../../types/product';
@@ -21,4 +21,3 @@ export const fixtures = { ...baseFixtures, ...{
     await use(product);
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, inventoryProduct: ["request","adminToken","trackProduct"] };

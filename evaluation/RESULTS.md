@@ -24,7 +24,7 @@ Four of the 303 scenarios use AI (about 1.3%). They contain four `agent.act` goa
 
 ## Adaptations required
 
-1. **Fixture lifecycle:** e2e runs all custom fixtures in a test's extension chain eagerly and in registration order. The source depended on lazy fixtures and `mergeTests`. Native per-scenario fixture selection now includes only the required dependency graph, preserving isolation and teardown order.
+1. **Fixture lifecycle:** e2e runs all custom fixtures in a test's extension chain eagerly and in registration order. The source depended on lazy fixtures and `mergeTests`. Native per-scenario fixture selection now includes only the required dependency graph, preserving isolation and teardown order. (e2e 0.26 sets fixtures up lazily, so the suite no longer needs this.)
 2. **HTTP transport:** API tests use fetch. The order-status client passes the status string once for JSON encoding; copying the original pre-encoded Playwright payload initially encoded it twice. The repaired cancellation and status suites passed, followed by the entire API suite.
 3. **Select controls:** e2e interprets a string as an option label. Status controls now use `{ value: status }` to preserve the source's value selection.
 4. **Rendered text:** e2e observed the home email after CSS uppercase transformation. The original check used DOM text. A native `browser.evaluate` inside `expect.poll` preserves the exact DOM-text assertion.

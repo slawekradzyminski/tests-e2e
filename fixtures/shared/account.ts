@@ -1,6 +1,6 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from './signup';
+import { fixtures as baseFixtures } from './signup';
 import { LoginClient } from '../../clients/users/login-client';
 import { UserGenerator } from '../../generators/user-generator';
 import type { UserRegisterDto } from '../../types/auth';
@@ -24,4 +24,3 @@ export const fixtures = { ...baseFixtures, ...{
     await use(await createAccount());
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, createAccount: ["request","signup"], account: ["createAccount"] };

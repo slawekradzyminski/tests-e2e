@@ -17,14 +17,14 @@
     "test:judgments": "node scripts/run-profile.mjs judgments"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "4.0.71",
-    "@e2e-dev/web": "0.11.1",
+    "@ai-sdk/anthropic": "4.0.129",
+    "@e2e-dev/web": "0.17.2",
     "@faker-js/faker": "^10.6.0",
     "@types/node": "^24",
-    "ai": "7.0.127",
-    "e2e": "0.15.1",
-    "playwright": "1.63.0",
-    "typescript": "^7.0.2",
-    "zod": "^4.6.5"
+    "ai": "7.1.23",
+    "e2e": "0.26.1",
+    "playwright": "1.65.1",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
   }
 }

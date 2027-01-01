@@ -1,13 +1,11 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/signup';
+import { fixtures as testFixtures } from '../../../fixtures/shared/signup';
 import { UserGenerator } from '../../../generators/user-generator';
 
 test.describe('/api/v1/users/signup API tests', () => {
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["signup"]))('should create an account with valid data - 201', async ({ signup }) => {
+  test('should create an account with valid data - 201', async ({ signup }) => {
     // given
     const user = UserGenerator.generate();
 
@@ -26,7 +24,7 @@ test.describe('/api/v1/users/signup API tests', () => {
   ] as const;
 
   for (const { name, overrides, field, message } of validationCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["signup"]))(`should reject ${name} - 400`, async ({ signup }) => {
+    test(`should reject ${name} - 400`, async ({ signup }) => {
       // given
       const user = UserGenerator.generate(overrides);
 
@@ -45,7 +43,7 @@ test.describe('/api/v1/users/signup API tests', () => {
   ] as const;
 
   for (const { field, message } of duplicateCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["signup"]))(`should reject duplicate ${field} - 400`, async ({ signup }) => {
+    test(`should reject duplicate ${field} - 400`, async ({ signup }) => {
       // given
       const original = UserGenerator.generate();
       expect((await signup(original)).status()).toBe(201);

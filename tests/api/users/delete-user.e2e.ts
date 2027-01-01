@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { DeleteUserClient } from '../../../clients/users/delete-user-client';
 import { UserByUsernameClient } from '../../../clients/users/user-by-username-client';
 import { RefreshClient } from '../../../clients/users/refresh-client';
@@ -23,7 +21,7 @@ test.describe('DELETE /api/v1/users/{username}', () => {
     refreshClient = new RefreshClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","account"]))('should allow an administrator to delete an account and revoke its refresh session - 204', async ({ adminToken, account }) => {
+  test('should allow an administrator to delete an account and revoke its refresh session - 204', async ({ adminToken, account }) => {
     // given
     const username = account.user.username;
 
@@ -41,7 +39,7 @@ test.describe('DELETE /api/v1/users/{username}', () => {
     expect(await revoked.json()).toEqual({ message: 'Invalid refresh token' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","adminToken"]))('should reject missing, invalid and tampered credentials without deletion - 401', async ({ account, adminToken }) => {
+  test('should reject missing, invalid and tampered credentials without deletion - 401', async ({ account, adminToken }) => {
     // given
     const username = account.user.username;
 
@@ -61,7 +59,7 @@ test.describe('DELETE /api/v1/users/{username}', () => {
   });
 
   for (const target of ['self', 'another account'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","createAccount","adminToken"]))(`should forbid a client deleting ${target} through the administrator endpoint - 403`, async ({ account, createAccount, adminToken }) => {
+    test(`should forbid a client deleting ${target} through the administrator endpoint - 403`, async ({ account, createAccount, adminToken }) => {
       // given
       const owner = target === 'self' ? account : await createAccount();
 
@@ -77,7 +75,7 @@ test.describe('DELETE /api/v1/users/{username}', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should return not found for a missing account - 404', async ({ adminToken }) => {
+  test('should return not found for a missing account - 404', async ({ adminToken }) => {
     // given
     const username = `missing-delete-${randomUUID()}`;
 

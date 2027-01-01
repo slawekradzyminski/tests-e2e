@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/inventory';
+import { fixtures as testFixtures } from '../../../fixtures/api/inventory';
 import { GetInventoryClient } from '../../../clients/inventory/get-inventory-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 
@@ -16,7 +14,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
     client = new GetInventoryClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should return the fixture product stock - 200', async ({ inventoryProduct, adminToken }) => {
+  test('should return the fixture product stock - 200', async ({ inventoryProduct, adminToken }) => {
     // given
     const product = inventoryProduct;
 
@@ -35,7 +33,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
     }));
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should classify stock above a custom threshold - 200', async ({ inventoryProduct, adminToken }) => {
+  test('should classify stock above a custom threshold - 200', async ({ inventoryProduct, adminToken }) => {
     // given
     const threshold = 4;
 
@@ -47,7 +45,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
     expect(await response.json()).toMatchObject({ availableQuantity: 5, stockStatus: 'IN_STOCK' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject an invalid threshold - 400', async ({ inventoryProduct, adminToken }) => {
+  test('should reject an invalid threshold - 400', async ({ inventoryProduct, adminToken }) => {
     // given
     const threshold = 0;
 
@@ -59,7 +57,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
     expect(await response.json()).toEqual({ error: 'lowStockThreshold must be at least 1' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
+  test('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
     // given
     for (const { name, token, message } of unauthorizedCases(adminToken)) {
       await scenarioStep(name, async () => {
@@ -73,7 +71,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","account"]))('should forbid a regular client - 403', async ({ inventoryProduct, account }) => {
+  test('should forbid a regular client - 403', async ({ inventoryProduct, account }) => {
     // given
     const token = account.token;
 
@@ -86,7 +84,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}', () => {
   });
 
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should report a missing inventory item - 404', async ({ adminToken }) => {
+  test('should report a missing inventory item - 404', async ({ adminToken }) => {
     // given
     const productId = -1;
 

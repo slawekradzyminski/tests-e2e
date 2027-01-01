@@ -1,7 +1,7 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
-import { fixtures as pagesTestFixtures, dependencies as pagesTestDependencies } from './pages';
-import { fixtures as signupTestFixtures, dependencies as signupTestDependencies } from '../shared/signup';
+import { fixtures as pagesTestFixtures } from './pages';
+import { fixtures as signupTestFixtures } from '../shared/signup';
 import { UserGenerator } from '../../generators/user-generator';
 import type { UserRegisterDto } from '../../types/auth';
 
@@ -17,4 +17,3 @@ export const fixtures = { ...pagesTestFixtures, ...signupTestFixtures, ...{
     await use(registrationUser);
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...pagesTestDependencies, ...signupTestDependencies, registrationUser: ["trackUser"], existingRegistrationUser: ["signup","registrationUser"] };

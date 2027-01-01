@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { RightToBeForgottenClient } from '../../../clients/users/right-to-be-forgotten-client';
 import { UserByUsernameClient } from '../../../clients/users/user-by-username-client';
 import { RefreshClient } from '../../../clients/users/refresh-client';
@@ -30,7 +28,7 @@ test.describe('DELETE /api/v1/users/{username}/right-to-be-forgotten', () => {
   });
 
   for (const actor of ['owner', 'administrator'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","adminToken"]))(`should let the ${actor} delete the account and invalidate refresh and reset tokens - 204`, async ({ account, adminToken }) => {
+    test(`should let the ${actor} delete the account and invalidate refresh and reset tokens - 204`, async ({ account, adminToken }) => {
       // given
       const token = actor === 'owner' ? account.token : adminToken;
       const forgot = await forgotClient.requestReset({ identifier: account.user.username });
@@ -56,7 +54,7 @@ test.describe('DELETE /api/v1/users/{username}/right-to-be-forgotten', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","adminToken"]))('should reject missing, invalid and tampered credentials without deletion - 401', async ({ account, adminToken }) => {
+  test('should reject missing, invalid and tampered credentials without deletion - 401', async ({ account, adminToken }) => {
     // given
     const username = account.user.username;
 
@@ -75,7 +73,7 @@ test.describe('DELETE /api/v1/users/{username}/right-to-be-forgotten', () => {
     expect((await unchanged.json()).username).toBe(username);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","createAccount","adminToken"]))('should reject a client forgetting another account and preserve the target - 403', async ({ account, createAccount, adminToken }) => {
+  test('should reject a client forgetting another account and preserve the target - 403', async ({ account, createAccount, adminToken }) => {
     // given
     const other = await createAccount();
 
@@ -91,7 +89,7 @@ test.describe('DELETE /api/v1/users/{username}/right-to-be-forgotten', () => {
     expect((await refreshClient.refresh(other.refreshToken)).status()).toBe(200);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should return not found for a missing account - 404', async ({ adminToken }) => {
+  test('should return not found for a missing account - 404', async ({ adminToken }) => {
     // given
     const username = `missing-forget-${randomUUID()}`;
 

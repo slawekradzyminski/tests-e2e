@@ -1,9 +1,7 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { LoginClient } from '../../../clients/users/login-client';
 import { ForgotPasswordClient } from '../../../clients/users/forgot-password-client';
 import { ResetPasswordClient } from '../../../clients/users/reset-password-client';
@@ -35,7 +33,7 @@ test.describe('POST /api/v1/users/password/reset', () => {
     return token;
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","createAccount"]))('should reset the password and revoke only refresh sessions belonging to that account - 200', async ({ account, createAccount }) => {
+  test('should reset the password and revoke only refresh sessions belonging to that account - 200', async ({ account, createAccount }) => {
     // given
     const secondSession = await loginClient.login({ username: account.user.username, password: account.user.password });
     expect(secondSession.status()).toBe(200);
@@ -67,7 +65,7 @@ test.describe('POST /api/v1/users/password/reset', () => {
     expect(await unaffected.json()).toMatchObject({ token: expect.stringMatching(/\S+/), refreshToken: expect.stringMatching(/\S+/) });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject an invalid reset token without changing the password or session - 400', async ({ account }) => {
+  test('should reject an invalid reset token without changing the password or session - 400', async ({ account }) => {
     // given
     const payload = { token: 'invalid-reset-token', newPassword: 'NewPass123!', confirmPassword: 'NewPass123!' };
 
@@ -81,7 +79,7 @@ test.describe('POST /api/v1/users/password/reset', () => {
     expect((await refreshClient.refresh(account.refreshToken)).status()).toBe(200);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject mismatched passwords without consuming a valid token - 400', async ({ account }) => {
+  test('should reject mismatched passwords without consuming a valid token - 400', async ({ account }) => {
     // given
     const token = await captureLocalResetToken(account.user.username);
 
@@ -96,7 +94,7 @@ test.describe('POST /api/v1/users/password/reset', () => {
     expect((await loginClient.login({ username: account.user.username, password: 'NewPass123!' })).status()).toBe(200);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject a consumed token without replacing the new password - 400', async ({ account }) => {
+  test('should reject a consumed token without replacing the new password - 400', async ({ account }) => {
     // given
     const token = await captureLocalResetToken(account.user.username);
     expect((await resetClient.reset({ token, newPassword: 'NewPass123!', confirmPassword: 'NewPass123!' })).status()).toBe(200);

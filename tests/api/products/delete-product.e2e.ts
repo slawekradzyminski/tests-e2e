@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/product';
+import { fixtures as testFixtures } from '../../../fixtures/api/product';
 import { DeleteProductClient } from '../../../clients/products/delete-product-client';
 import { GetProductByIdClient } from '../../../clients/products/get-product-by-id-client';
 import { GetProductsClient } from '../../../clients/products/get-products-client';
@@ -24,7 +22,7 @@ test.describe('DELETE /api/v1/products/{id}', () => {
     listClient = new GetProductsClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))('should delete a product as admin - 204', async ({ product, adminToken }) => {
+  test('should delete a product as admin - 204', async ({ product, adminToken }) => {
     // given
     const id = product.id;
 
@@ -42,7 +40,7 @@ test.describe('DELETE /api/v1/products/{id}', () => {
     expect((await catalog.json()).some((item: { id: number }) => item.id === id)).toBe(false);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject a nonnumeric identifier - 400', async ({ adminToken }) => {
+  test('should reject a nonnumeric identifier - 400', async ({ adminToken }) => {
     // given
     const token = adminToken;
 
@@ -54,7 +52,7 @@ test.describe('DELETE /api/v1/products/{id}', () => {
     expect(await response.json()).toEqual({ error: 'For input string: "abc"' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))('should reject unauthorized requests - 401', async ({ product, adminToken }) => {
+  test('should reject unauthorized requests - 401', async ({ product, adminToken }) => {
     // given
 
     for (const { name, token, message } of unauthorizedCases(adminToken)) {
@@ -72,7 +70,7 @@ test.describe('DELETE /api/v1/products/{id}', () => {
     expect(await stored.json()).toEqual(product);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","account","adminToken"]))('should forbid a regular client without changing the catalog - 403', async ({ product, account, adminToken }) => {
+  test('should forbid a regular client without changing the catalog - 403', async ({ product, account, adminToken }) => {
     // given
     const token = account.token;
 
@@ -87,7 +85,7 @@ test.describe('DELETE /api/v1/products/{id}', () => {
     expect(await stored.json()).toEqual(product);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))('should return not found for a deleted product - 404', async ({ product, adminToken }) => {
+  test('should return not found for a deleted product - 404', async ({ product, adminToken }) => {
     // given
     const token = adminToken;
     expect((await deleteClient.delete(product.id, adminToken)).status()).toBe(204);

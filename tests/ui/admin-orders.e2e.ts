@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const adminTest = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { fixturesAdmin as adminTestFixtures, dependenciesAdmin as adminTestDependencies, fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/commerce';
+import { withFixtures } from '../../support/fixtures';
+const adminTest = withFixtures(adminTestFixtures);
+const test = withFixtures(testFixtures);
+import { fixturesAdmin as adminTestFixtures, fixtures as testFixtures } from '../../fixtures/ui/commerce';
 
-adminTest.extend<Record<string, any>>(selectFixtures(adminTestFixtures, adminTestDependencies, ["adminOrdersPage","orderDetailsPage","order","adminToken"]))('filters orders, opens the selected order and saves its new status', { tags: ['ai', 'semantic', 'act-expansion', 'scale', 'challenge'] }, async ({ adminOrdersPage, orderDetailsPage, order, adminToken, agent }) => {
+adminTest('filters orders, opens the selected order and saves its new status', { tags: ['ai', 'semantic', 'act-expansion', 'scale', 'challenge'] }, async ({ adminOrdersPage, orderDetailsPage, order, adminToken, agent }) => {
   // given
   await adminOrdersPage.open();
   await adminOrdersPage.filter('PENDING');
@@ -30,7 +28,7 @@ adminTest.extend<Record<string, any>>(selectFixtures(adminTestFixtures, adminTes
   await adminOrdersPage.expectOrderAbsent(order.id);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminOrdersPage","homePage"]))('denies clients access to all-customer order administration', { tags: ['ai', 'scale'] }, async ({ adminOrdersPage, homePage, agent }) => {
+test('denies clients access to all-customer order administration', { tags: ['ai', 'scale'] }, async ({ adminOrdersPage, homePage, agent }) => {
   // given
   await homePage.open();
 

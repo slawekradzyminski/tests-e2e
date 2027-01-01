@@ -1,8 +1,8 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { AddCartItemClient } from '../../clients/cart/add-cart-item-client';
 import { expect } from 'e2e';
 import { randomUUID } from 'node:crypto';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from './authenticated';
+import { fixtures as baseFixtures } from './authenticated';
 import { CreateProductClient } from '../../clients/products/create-product-client';
 import { DeleteProductClient } from '../../clients/products/delete-product-client';
 import { ClearCartClient } from '../../clients/cart/clear-cart-client';
@@ -39,4 +39,3 @@ export const fixtures = { ...baseFixtures, ...{
     }
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, cartWithOtherProduct: ["request","account","catalog"], catalog: ["request","adminToken","account"] };
