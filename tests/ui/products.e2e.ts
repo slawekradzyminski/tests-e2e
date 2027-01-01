@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/products';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { fixtures as testFixtures } from '../../fixtures/ui/products';
 
 test.describe('Products screen', () => {
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productsPage","catalog"]))('combines category and case-insensitive search', { tags: ['ai', 'act-expansion', 'scale'] }, async ({ productsPage, catalog, agent }) => {
+  test('combines category and case-insensitive search', { tags: ['ai', 'act-expansion', 'scale'] }, async ({ productsPage, catalog, agent }) => {
     // given
     await productsPage.open();
     await productsPage.selectCategory(catalog.category);
@@ -18,7 +16,7 @@ test.describe('Products screen', () => {
     await productsPage.expectResultsMeaning(agent, [catalog.products[1].name]);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productsPage","catalog"]))('sorts a category by price in both directions', { tags: ['ai', 'act-expansion', 'scale', 'four-operations'] }, async ({ productsPage, catalog, agent }) => {
+  test('sorts a category by price in both directions', { tags: ['ai', 'act-expansion', 'scale', 'four-operations'] }, async ({ productsPage, catalog, agent }) => {
     // given
     await productsPage.open();
     await productsPage.selectCategory(catalog.category);
@@ -40,7 +38,7 @@ test.describe('Products screen', () => {
     await productsPage.expectSortedMeaning(agent, 'descending');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productsPage","catalog"]))('recovers from no search results within the selected category', { tags: ['ai', 'scale'] }, async ({ productsPage, catalog, agent }) => {
+  test('recovers from no search results within the selected category', { tags: ['ai', 'scale'] }, async ({ productsPage, catalog, agent }) => {
     // given
     await productsPage.open();
     await productsPage.selectCategory(catalog.category);
@@ -55,7 +53,7 @@ test.describe('Products screen', () => {
     await productsPage.expectProducts(catalog.products.map((product: import('../../types/product').ProductDto) => product.name));
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productsPage","productDetailsPage","catalog"]))('opens the selected product details', { tags: ['ai', 'scale'] }, async ({ productsPage, productDetailsPage, catalog, agent }) => {
+  test('opens the selected product details', { tags: ['ai', 'scale'] }, async ({ productsPage, productDetailsPage, catalog, agent }) => {
     // given
     await productsPage.open();
     const product = catalog.products[0];
@@ -68,7 +66,7 @@ test.describe('Products screen', () => {
     await productDetailsPage.expectProduct(product);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["productsPage","catalog","account","cartWithOtherProduct"]))('keeps cart items, header count and toasts consistent across add, update and remove', { tags: ['ai', 'scale'] }, async ({ productsPage, catalog, account, cartWithOtherProduct, agent }) => {
+  test('keeps cart items, header count and toasts consistent across add, update and remove', { tags: ['ai', 'scale'] }, async ({ productsPage, catalog, account, cartWithOtherProduct, agent }) => {
     // given
     await productsPage.open();
     const product = catalog.products[0];

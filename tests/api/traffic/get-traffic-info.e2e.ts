@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { GetTrafficInfoClient } from '../../../clients/traffic/get-traffic-info-client';
 
@@ -20,7 +18,7 @@ test.describe('GET /api/v1/traffic/info', () => {
   });
 
   for (const role of ['admin', 'client'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","account"]))(`should return websocket information for a ${role} - 200`, async ({ adminToken, account }) => {
+    test(`should return websocket information for a ${role} - 200`, async ({ adminToken, account }) => {
       // given
       const token = role === 'admin' ? adminToken : account.token;
       const clientSessionId = sessionId();
@@ -38,7 +36,7 @@ test.describe('GET /api/v1/traffic/info', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject an invalid client session header - 400', async ({ adminToken }) => {
+  test('should reject an invalid client session header - 400', async ({ adminToken }) => {
     // given
     const invalidSessionId = 'too-short';
 
@@ -50,7 +48,7 @@ test.describe('GET /api/v1/traffic/info', () => {
     expect(await response.json()).toEqual({ error: 'A valid X-Client-Session-Id header is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject a missing session header - 400', async ({ adminToken }) => {
+  test('should reject a missing session header - 400', async ({ adminToken }) => {
     // given
     const clientSessionId = undefined;
 
@@ -62,7 +60,7 @@ test.describe('GET /api/v1/traffic/info', () => {
     expect(await response.json()).toEqual({ error: 'A valid X-Client-Session-Id header is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
     // given
     const clientSessionId = sessionId();
 

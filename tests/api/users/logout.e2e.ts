@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { LogoutClient } from '../../../clients/users/logout-client';
 import { RefreshClient } from '../../../clients/users/refresh-client';
 import { LoginClient } from '../../../clients/users/login-client';
@@ -22,7 +20,7 @@ test.describe('POST /api/v1/users/logout', () => {
     loginClient = new LoginClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should revoke refresh tokens from every session - 200', async ({ account }) => {
+  test('should revoke refresh tokens from every session - 200', async ({ account }) => {
     // given
     const { token, refreshToken, user } = account;
     const secondLogin = await loginClient.login({ username: user.username, password: user.password });
@@ -48,7 +46,7 @@ test.describe('POST /api/v1/users/logout', () => {
     expect((await refreshClient.refresh(newSession.refreshToken)).status()).toBe(200);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized requests - 401', async ({ account }) => {
+  test('should reject unauthorized requests - 401', async ({ account }) => {
     // given
     const cases = unauthorizedCases(account.token);
 

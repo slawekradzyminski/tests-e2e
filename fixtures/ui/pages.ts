@@ -1,4 +1,4 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { pageFixture, type FixtureRegistry } from '../../support/fixtures';
 import { EditUserPage } from '../../pages/edit-user-page';
 import { AdminInventoryPage } from '../../pages/admin-inventory-page';
 import { AdminOrdersPage } from '../../pages/admin-orders-page';
@@ -22,7 +22,7 @@ import { HomePage } from '../../pages/home-page';
 import { RegisterPage } from '../../pages/register-page';
 import { ForgotPasswordPage } from '../../pages/forgot-password-page';
 
-export const fixtures = { request: requestFixture, page: pageFixture, ...{
+export const fixtures = { page: pageFixture, ...{
   editUserPage: async ({ page }, use) => { await use(new EditUserPage(page)); },
   adminInventoryPage: async ({ page }, use) => { await use(new AdminInventoryPage(page)); },
   adminOrdersPage: async ({ page }, use) => { await use(new AdminOrdersPage(page)); },
@@ -45,4 +45,3 @@ export const fixtures = { request: requestFixture, page: pageFixture, ...{
   registerPage: async ({ page }, use) => { await use(new RegisterPage(page)); },
   forgotPasswordPage: async ({ page }, use) => { await use(new ForgotPasswordPage(page)); },
 } } satisfies FixtureRegistry;
-export const dependencies = { request: [], page: ["request"],  editUserPage: ["page"], adminInventoryPage: ["page"], adminOrdersPage: ["page"], adminProductFormPage: ["page"], adminProductsPage: ["page"], orderDetailsPage: ["page"], checkoutPage: ["page"], usersPage: ["page"], emailPage: ["page"], qrCodePage: ["page"], llmPage: ["page"], trafficMonitorPage: ["page"], adminDashboardPage: ["page"], productDetailsPage: ["page"], productsPage: ["page"], profilePage: ["page"], cartPage: ["page"], loginPage: ["page"], homePage: ["page"], registerPage: ["page"], forgotPasswordPage: ["page"] };

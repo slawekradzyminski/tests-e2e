@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { CurrentUserClient } from '../../../clients/users/current-user-client';
 import { expectRegisteredUser } from '../../../validators/user-response-validator';
 
@@ -17,7 +15,7 @@ test.describe('/api/v1/users/me API tests', () => {
     client = new CurrentUserClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should return registered user details - 200', async ({ account }) => {
+  test('should return registered user details - 200', async ({ account }) => {
     // given
     const { token, user } = account;
 
@@ -30,7 +28,7 @@ test.describe('/api/v1/users/me API tests', () => {
     expectRegisteredUser(await response.json(), user);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized requests - 401', async ({ account }) => {
+  test('should reject unauthorized requests - 401', async ({ account }) => {
     // given
     const cases = unauthorizedCases(account.token);
 

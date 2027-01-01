@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { shippingAddress, fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/commerce';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { shippingAddress, fixtures as testFixtures } from '../../fixtures/ui/commerce';
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["checkoutPage","orderDetailsPage","productDetailsPage","cartPage","seededCart","account"]))('places an order with the shipping address and empties the cart', { tags: ['ai', 'scale', 'four-operations'] }, async ({ checkoutPage, orderDetailsPage, productDetailsPage, cartPage, seededCart, account, agent }) => {
+test('places an order with the shipping address and empties the cart', { tags: ['ai', 'scale', 'four-operations'] }, async ({ checkoutPage, orderDetailsPage, productDetailsPage, cartPage, seededCart, account, agent }) => {
   // given
   await checkoutPage.open();
   await checkoutPage.expectSummary(seededCart, 2);
@@ -27,7 +25,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await productDetailsPage.expectPersistedStock(seededCart.id, account.token, 8);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["checkoutPage","cartPage","seededCart","account"]))('requires the shipping address without creating an order', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ checkoutPage, cartPage, seededCart, account, agent }) => {
+test('requires the shipping address without creating an order', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ checkoutPage, cartPage, seededCart, account, agent }) => {
   // given
   await checkoutPage.open();
   await checkoutPage.expectSummary(seededCart, 2);
@@ -44,7 +42,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await cartPage.expectPersistedItems(account.token, [{ productId: seededCart.id, quantity: 2 }]);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["checkoutPage","cartPage"]))('returns an empty-cart checkout visit to the cart', { tags: ['ai', 'scale'] }, async ({ checkoutPage, cartPage, agent }) => {
+test('returns an empty-cart checkout visit to the cart', { tags: ['ai', 'scale'] }, async ({ checkoutPage, cartPage, agent }) => {
   // given
   await cartPage.open();
   await cartPage.expectEmpty();
@@ -59,7 +57,7 @@ test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, 
   await cartPage.expectEmptyWithAgent(agent);
 });
 
-test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["checkoutPage","cartPage","unavailableCart","account"]))('preserves the cart and address when stock becomes unavailable', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ checkoutPage, cartPage, unavailableCart, account, agent }) => {
+test('preserves the cart and address when stock becomes unavailable', { tags: ['ai', 'semantic', 'scale', 'challenge'] }, async ({ checkoutPage, cartPage, unavailableCart, account, agent }) => {
   // given
   await checkoutPage.open();
   await checkoutPage.fillAddressWithAgent(shippingAddress, agent);

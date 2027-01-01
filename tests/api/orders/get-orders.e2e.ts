@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { shippingAddress, fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/commerce';
+import { shippingAddress, fixtures as testFixtures } from '../../../fixtures/api/commerce';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { GetOrdersClient } from '../../../clients/orders/get-orders-client';
 
@@ -26,7 +24,7 @@ test.describe('GET /api/v1/orders', () => {
     cancel = new CancelOrderClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order"]))('should list orders with pagination and status filtering - 200', async ({ commerce, order }) => {
+  test('should list orders with pagination and status filtering - 200', async ({ commerce, order }) => {
     // given
     const id = order.id;
 
@@ -43,7 +41,7 @@ test.describe('GET /api/v1/orders', () => {
     expect(body.content.some((item: { id: number }) => item.id === id)).toBe(true);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","order"]))('should paginate two orders and exclude cancelled orders from pending results - 200', async ({ commerce, order }) => {
+  test('should paginate two orders and exclude cancelled orders from pending results - 200', async ({ commerce, order }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 1 }, commerce.user.token)).status()).toBe(200);
     const created = await create.create(shippingAddress, commerce.user.token);
@@ -70,7 +68,7 @@ test.describe('GET /api/v1/orders', () => {
     expect(await filtered.json()).toMatchObject({ content: [order], totalElements: 1 });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject a negative page - 400', async ({ commerce }) => {
+  test('should reject a negative page - 400', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
 
@@ -82,7 +80,7 @@ test.describe('GET /api/v1/orders', () => {
     expect(await response.json()).toEqual({ error: 'Page index must not be less than zero' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject a zero page size - 400', async ({ commerce }) => {
+  test('should reject a zero page size - 400', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
 
@@ -94,7 +92,7 @@ test.describe('GET /api/v1/orders', () => {
     expect(await response.json()).toEqual({ error: 'Page size must not be less than one' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
     for (const { name, token: rejectedToken, message } of unauthorizedCases(token)) {

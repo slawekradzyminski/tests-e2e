@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/inventory';
+import { fixtures as testFixtures } from '../../../fixtures/api/inventory';
 import { AdjustInventoryClient } from '../../../clients/inventory/adjust-inventory-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { ListInventoryMovementsClient } from '../../../clients/inventory/list-inventory-movements-client';
@@ -42,7 +40,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     };
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should apply an adjustment once when the request is repeated - 201', async ({ inventoryProduct, adminToken }) => {
+  test('should apply an adjustment once when the request is repeated - 201', async ({ inventoryProduct, adminToken }) => {
     // given
     const product = inventoryProduct;
     const payload = { delta: 2, reason: 'inventory test adjustment', requestId: randomUUID() };
@@ -83,7 +81,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect((await productResponse.json()).stockQuantity).toBe(product.stockQuantity + payload.delta);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should allow a negative adjustment down to zero stock - 201', async ({ inventoryProduct, adminToken }) => {
+  test('should allow a negative adjustment down to zero stock - 201', async ({ inventoryProduct, adminToken }) => {
     // given
     const payload = { delta: -inventoryProduct.stockQuantity, reason: 'Deplete stock', requestId: randomUUID() };
 
@@ -100,7 +98,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(state.movements.content[0]).toMatchObject({ type: 'ADMIN_ADJUSTMENT', delta: -5, quantityAfter: 0 });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject a zero delta - 400', async ({ inventoryProduct, adminToken }) => {
+  test('should reject a zero delta - 400', async ({ inventoryProduct, adminToken }) => {
     // given
     const payload = { delta: 0, reason: 'invalid', requestId: randomUUID() };
     const before = await readState(inventoryProduct.id, adminToken);
@@ -114,7 +112,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(await readState(inventoryProduct.id, adminToken)).toEqual(before);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject a request without requestId - 400', async ({ inventoryProduct, adminToken }) => {
+  test('should reject a request without requestId - 400', async ({ inventoryProduct, adminToken }) => {
     // given
     const payload = { delta: 1, reason: 'invalid' };
     const before = await readState(inventoryProduct.id, adminToken);
@@ -128,7 +126,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(await readState(inventoryProduct.id, adminToken)).toEqual(before);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
+  test('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
     // given
     const payload = { delta: 1, reason: 'unauthorized', requestId: randomUUID() };
     const before = await readState(inventoryProduct.id, adminToken);
@@ -145,7 +143,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(await readState(inventoryProduct.id, adminToken)).toEqual(before);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","account","adminToken"]))('should forbid a regular client - 403', async ({ inventoryProduct, account, adminToken }) => {
+  test('should forbid a regular client - 403', async ({ inventoryProduct, account, adminToken }) => {
     // given
     const payload = { delta: 1, reason: 'forbidden', requestId: randomUUID() };
     const before = await readState(inventoryProduct.id, adminToken);
@@ -160,7 +158,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
   });
 
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject an adjustment for a missing product - 404', async ({ adminToken }) => {
+  test('should reject an adjustment for a missing product - 404', async ({ adminToken }) => {
     // given
     const payload = { delta: 1, reason: 'Missing product', requestId: randomUUID() };
 
@@ -172,7 +170,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(await response.json()).toEqual({ message: 'Product not found' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject stock underflow without recording a movement - 409', async ({ inventoryProduct, adminToken }) => {
+  test('should reject stock underflow without recording a movement - 409', async ({ inventoryProduct, adminToken }) => {
     // given
     const before = await readState(inventoryProduct.id, adminToken);
     const payload = { delta: -6, reason: 'Underflow', requestId: randomUUID() };
@@ -186,7 +184,7 @@ test.describe('POST /api/v1/admin/inventory/{productId}/adjustments', () => {
     expect(await readState(inventoryProduct.id, adminToken)).toEqual(before);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject a reused requestId with a different payload without mutation - 409', async ({ inventoryProduct, adminToken }) => {
+  test('should reject a reused requestId with a different payload without mutation - 409', async ({ inventoryProduct, adminToken }) => {
     // given
     const payload = { delta: 2, reason: 'Original adjustment', requestId: randomUUID() };
     expect((await client.adjust(inventoryProduct.id, payload, adminToken)).status()).toBe(201);

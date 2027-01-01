@@ -1,6 +1,6 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from './admin';
+import { fixtures as baseFixtures } from './admin';
 import { SignupClient } from '../../clients/users/signup-client';
 import { DeleteUserClient } from '../../clients/users/delete-user-client';
 import type { UserRegisterDto } from '../../types/auth';
@@ -28,4 +28,3 @@ export const fixtures = { ...baseFixtures, ...{
     });
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, trackUser: ["request","adminToken"], signup: ["request","trackUser"] };

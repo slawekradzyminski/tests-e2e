@@ -58,7 +58,7 @@ Endpoint clients use a small fetch transport; streaming checks read SSE bytes di
 - `tests/api/`, `tests/ui/`: source scenarios recreated as native `.e2e.ts` tests.
 - `pages/`, `pages/components/`: native screen/browser actions and assertions.
 - `fixtures/`: isolated data factories and page construction.
-- `support/fixtures.ts`: selects each scenario's dependency graph, because e2e custom fixtures are eager. This prevents unrelated fixtures from creating or deleting data.
+- `support/fixtures.ts`: `withFixtures` builds a file's `test`. e2e sets up only the fixtures a test names, so unrelated ones never create or delete data.
 - `clients/`, `validators/`, `generators/`, `types/`: endpoint contracts, response checks, and fake data.
 - `evaluation/`: source coverage, verified mapping, and measured results.
 - `.agents/skills/e2e/`: the framework's project-local agent guidance.

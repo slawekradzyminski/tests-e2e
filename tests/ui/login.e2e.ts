@@ -1,15 +1,13 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/pages';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { fixtures as testFixtures } from '../../fixtures/ui/pages';
 import { ADMIN_PASSWORD, ADMIN_USERNAME } from '../../test-config';
 
 const admin = { username: ADMIN_USERNAME, password: ADMIN_PASSWORD };
 const invalid = { username: 'invaliduser', password: 'invalidpassword' };
 
 test.describe('Login screen', () => {
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["loginPage","homePage"]))('signs in with valid credentials', { tags: ['ai', 'scale'] }, async ({ loginPage, homePage, agent }) => {
+  test('signs in with valid credentials', { tags: ['ai', 'scale'] }, async ({ loginPage, homePage, agent }) => {
     // given
     await loginPage.open();
     await loginPage.fillCredentials(admin);
@@ -23,7 +21,7 @@ test.describe('Login screen', () => {
     await homePage.expectWelcomeMeaning(agent);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["loginPage"]))('requires credentials before signing in', { tags: ['ai', 'scale'] }, async ({ loginPage, agent }) => {
+  test('requires credentials before signing in', { tags: ['ai', 'scale'] }, async ({ loginPage, agent }) => {
     // given
     await loginPage.open();
 
@@ -36,7 +34,7 @@ test.describe('Login screen', () => {
     await loginPage.expectMeaning(agent, 'required');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["loginPage"]))('shows a useful error for invalid credentials', { tags: ['ai', 'scale'] }, async ({ loginPage, agent }) => {
+  test('shows a useful error for invalid credentials', { tags: ['ai', 'scale'] }, async ({ loginPage, agent }) => {
     // given
     await loginPage.open();
     await loginPage.fillCredentials(invalid);
@@ -50,7 +48,7 @@ test.describe('Login screen', () => {
     await loginPage.expectMeaning(agent, 'invalid');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["loginPage","registerPage"]))('opens registration from the form', { tags: ['ai', 'scale'] }, async ({ loginPage, registerPage, agent }) => {
+  test('opens registration from the form', { tags: ['ai', 'scale'] }, async ({ loginPage, registerPage, agent }) => {
     // given
     await loginPage.open();
 
@@ -63,7 +61,7 @@ test.describe('Login screen', () => {
     await registerPage.expectMeaning(agent, 'empty');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["loginPage","forgotPasswordPage"]))('opens password recovery', { tags: ['ai', 'scale'] }, async ({ loginPage, forgotPasswordPage, agent }) => {
+  test('opens password recovery', { tags: ['ai', 'scale'] }, async ({ loginPage, forgotPasswordPage, agent }) => {
     // given
     await loginPage.open();
 

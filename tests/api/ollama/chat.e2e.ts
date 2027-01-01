@@ -1,9 +1,7 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { ChatClient } from '../../../clients/ollama/chat-client';
 import { expectChatAnswer, expectJsonError } from '../../../validators/ollama-validator';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
@@ -17,7 +15,7 @@ test.describe('POST /api/v1/ollama/chat', () => {
   });
 
   for (const think of [false, true]) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))(`should stream the complete assistant response with thinking ${think} - 200`, async ({ account }) => {
+    test(`should stream the complete assistant response with thinking ${think} - 200`, async ({ account }) => {
       // given
       const payload = { model, messages: [{ role: 'user', content: status.prompt }], think };
 
@@ -29,7 +27,7 @@ test.describe('POST /api/v1/ollama/chat', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should not reuse conversation history from a previous request - 200', async ({ account }) => {
+  test('should not reuse conversation history from a previous request - 200', async ({ account }) => {
     // given
     const previous = await client.chat({ model, messages: [{ role: 'user', content: status.prompt }] }, account.token);
     expectChatAnswer(previous, { model, text: status.text, thinking: '' });
@@ -54,7 +52,7 @@ test.describe('POST /api/v1/ollama/chat', () => {
     { name: 'tool result without a tool name', messages: [{ role: 'tool', content: '{}' }], error: { 'messages[0].toolNamePresentForToolRole': 'Tool messages must include tool_name' } },
   ];
   for (const { name, messages, error } of invalidCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))(`should reject ${name} before streaming - 400`, async ({ account }) => {
+    test(`should reject ${name} before streaming - 400`, async ({ account }) => {
       // given
       const payload = { model, messages };
 
@@ -66,7 +64,7 @@ test.describe('POST /api/v1/ollama/chat', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject a missing model and history - 400', async ({ account }) => {
+  test('should reject a missing model and history - 400', async ({ account }) => {
     // given
     const payload = {};
 
@@ -77,7 +75,7 @@ test.describe('POST /api/v1/ollama/chat', () => {
     expectJsonError(response, 400, { model: 'must not be blank', messages: 'At least one message is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized chat - 401', async ({ account }) => {
+  test('should reject unauthorized chat - 401', async ({ account }) => {
     // given
     const payload = { model, messages: [{ role: 'user', content: status.prompt }] };
     for (const { name, token, message } of unauthorizedCases(account.token)) {

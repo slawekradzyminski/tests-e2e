@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { GetTrafficInfoClient } from '../../../clients/traffic/get-traffic-info-client';
 import { GetTrafficLogsClient } from '../../../clients/traffic/get-traffic-logs-client';
 import { GetTrafficLogClient } from '../../../clients/traffic/get-traffic-log-client';
@@ -39,7 +37,7 @@ test.describe('GET /api/v1/traffic/logs/{correlationId}', () => {
   }
 
   for (const role of ['admin', 'client'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","account"]))(`should return the captured log to the same session as ${role} - 200`, async ({ adminToken, account }) => {
+    test(`should return the captured log to the same session as ${role} - 200`, async ({ adminToken, account }) => {
       // given
       const token = role === 'admin' ? adminToken : account.token;
       const sessionId = `traffic-log-${randomUUID()}`;
@@ -54,7 +52,7 @@ test.describe('GET /api/v1/traffic/logs/{correlationId}', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should require a valid session header - 400', async ({ adminToken }) => {
+  test('should require a valid session header - 400', async ({ adminToken }) => {
     // given
     const correlationId = randomUUID();
 
@@ -66,7 +64,7 @@ test.describe('GET /api/v1/traffic/logs/{correlationId}', () => {
     expect(await response.json()).toEqual({ error: 'A valid X-Client-Session-Id header is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ adminToken }) => {
     // given
     const correlationId = randomUUID();
     const sessionId = `traffic-auth-${randomUUID()}`;
@@ -83,7 +81,7 @@ test.describe('GET /api/v1/traffic/logs/{correlationId}', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should hide an existing correlation from another session - 404', async ({ adminToken }) => {
+  test('should hide an existing correlation from another session - 404', async ({ adminToken }) => {
     // given
     const sessionId = `traffic-owner-${randomUUID()}`;
     const entry = await captureLog(adminToken, sessionId);
@@ -98,7 +96,7 @@ test.describe('GET /api/v1/traffic/logs/{correlationId}', () => {
     expect(await response.text()).toBe('');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should return an empty not-found response for an unknown correlation - 404', async ({ adminToken }) => {
+  test('should return an empty not-found response for an unknown correlation - 404', async ({ adminToken }) => {
     // given
     const sessionId = `traffic-unknown-${randomUUID()}`;
     const correlationId = randomUUID();

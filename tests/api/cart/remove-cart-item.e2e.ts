@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/commerce';
+import { fixtures as testFixtures } from '../../../fixtures/api/commerce';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { RemoveCartItemClient } from '../../../clients/cart/remove-cart-item-client';
 import { AddCartItemClient } from '../../../clients/cart/add-cart-item-client';
@@ -25,7 +23,7 @@ test.describe('DELETE /api/v1/cart/items/{productId}', () => {
     product = new GetProductByIdClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should remove an item without consuming stock - 200', async ({ commerce }) => {
+  test('should remove an item without consuming stock - 200', async ({ commerce }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
 
@@ -40,7 +38,7 @@ test.describe('DELETE /api/v1/cart/items/{productId}', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(5);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject a nonnumeric product identifier - 400', async ({ commerce }) => {
+  test('should reject a nonnumeric product identifier - 400', async ({ commerce }) => {
     // given
     const id = 'abc';
 
@@ -52,7 +50,7 @@ test.describe('DELETE /api/v1/cart/items/{productId}', () => {
     expect(await response.json()).toEqual({ error: 'For input string: "abc"' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
     for (const { name, token: rejectedToken, message } of unauthorizedCases(token)) {
@@ -67,7 +65,7 @@ test.describe('DELETE /api/v1/cart/items/{productId}', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should not remove another users cart item - 404', async ({ commerce }) => {
+  test('should not remove another users cart item - 404', async ({ commerce }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
 

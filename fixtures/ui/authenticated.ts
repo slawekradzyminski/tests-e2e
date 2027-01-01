@@ -1,9 +1,9 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 
 import { randomUUID } from 'node:crypto';
-import { fixtures as pagesTestFixtures, dependencies as pagesTestDependencies } from './pages';
-import { fixtures as accountTestFixtures, dependencies as accountTestDependencies } from '../shared/account';
-import { fixtures as adminSessionTestFixtures, dependencies as adminSessionTestDependencies } from '../shared/admin';
+import { fixtures as pagesTestFixtures } from './pages';
+import { fixtures as accountTestFixtures } from '../shared/account';
+import { fixtures as adminSessionTestFixtures } from '../shared/admin';
 import type { Session } from '../shared/session';
 import { APP_BASE_URL } from '../../test-config';
 
@@ -27,11 +27,9 @@ export const fixtures = { ...pagesTestFixtures, ...accountTestFixtures, ...{
     await use(storageState(account));
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...pagesTestDependencies, ...accountTestDependencies, storageState: ["account"] };
 
 export const fixturesAdmin = { ...pagesTestFixtures, ...adminSessionTestFixtures, ...{
   storageState: async ({ adminSession }, use) => {
     await use(storageState(adminSession));
   },
 } } satisfies FixtureRegistry;
-export const dependenciesAdmin = {  ...pagesTestDependencies, ...adminSessionTestDependencies, storageState: ["adminSession"] };

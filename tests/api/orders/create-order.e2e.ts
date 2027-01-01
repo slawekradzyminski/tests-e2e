@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { shippingAddress, fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/commerce';
+import { shippingAddress, fixtures as testFixtures } from '../../../fixtures/api/commerce';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { CreateOrderClient } from '../../../clients/orders/create-order-client';
 import { AddCartItemClient } from '../../../clients/cart/add-cart-item-client';
@@ -34,7 +32,7 @@ test.describe('POST /api/v1/orders', () => {
     changeProduct = new UpdateProductClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should create an order from cart and consume stock exactly once - 201', async ({ commerce }) => {
+  test('should create an order from cart and consume stock exactly once - 201', async ({ commerce }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
 
@@ -59,7 +57,7 @@ test.describe('POST /api/v1/orders', () => {
     expect((await (await orders.get(commerce.user.token)).json()).totalElements).toBe(1);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject checkout of an empty cart - 400', async ({ commerce }) => {
+  test('should reject checkout of an empty cart - 400', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
 
@@ -74,7 +72,7 @@ test.describe('POST /api/v1/orders', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(5);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject an invalid address without consuming the cart - 400', async ({ commerce }) => {
+  test('should reject an invalid address without consuming the cart - 400', async ({ commerce }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
 
@@ -92,7 +90,7 @@ test.describe('POST /api/v1/orders', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(5);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
     for (const { name, token: rejectedToken, message } of unauthorizedCases(token)) {
@@ -107,7 +105,7 @@ test.describe('POST /api/v1/orders', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce","adminToken"]))('should recheck stock at checkout and preserve cart on failure - 409', async ({ commerce, adminToken }) => {
+  test('should recheck stock at checkout and preserve cart on failure - 409', async ({ commerce, adminToken }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
     expect((await changeProduct.update(commerce.product.id, { stockQuantity: 1 }, adminToken)).status()).toBe(200);

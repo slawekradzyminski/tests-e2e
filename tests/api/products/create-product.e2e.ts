@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/product';
+import { fixtures as testFixtures } from '../../../fixtures/api/product';
 import { CreateProductClient } from '../../../clients/products/create-product-client';
 import { GetProductByIdClient } from '../../../clients/products/get-product-by-id-client';
 import { ProductGenerator } from '../../../generators/product-generator';
@@ -26,7 +24,7 @@ test.describe('POST /api/v1/products', () => {
     { name: 'maximum text boundaries', overrides: { name: 'x'.repeat(100), description: 'x'.repeat(1000) } },
   ];
   for (const { name, overrides } of validCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","trackProduct"]))(`should create ${name} as admin - 201`, async ({ adminToken, trackProduct }) => {
+    test(`should create ${name} as admin - 201`, async ({ adminToken, trackProduct }) => {
       // given
       const payload = ProductGenerator.generate(overrides);
 
@@ -56,7 +54,7 @@ test.describe('POST /api/v1/products', () => {
     { name: 'empty category', patch: { category: '' }, error: { category: 'Category is required' } },
   ];
   for (const { name, patch, error } of invalidCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","trackProduct"]))(`should reject ${name} - 400`, async ({ adminToken, trackProduct }) => {
+    test(`should reject ${name} - 400`, async ({ adminToken, trackProduct }) => {
       // given
       const payload = ProductGenerator.generate(patch);
       const token = adminToken;
@@ -71,7 +69,7 @@ test.describe('POST /api/v1/products', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","trackProduct"]))('should reject unauthorized requests - 401', async ({ adminToken, trackProduct }) => {
+  test('should reject unauthorized requests - 401', async ({ adminToken, trackProduct }) => {
     // given
     const payload = ProductGenerator.generate();
 
@@ -88,7 +86,7 @@ test.describe('POST /api/v1/products', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should forbid product creation as a regular client - 403', async ({ account }) => {
+  test('should forbid product creation as a regular client - 403', async ({ account }) => {
     // given
     const payload = ProductGenerator.generate();
 

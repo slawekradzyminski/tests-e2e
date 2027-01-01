@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { UpdateToolSystemPromptClient } from '../../../clients/users/update-tool-system-prompt-client';
 import { GetToolSystemPromptClient } from '../../../clients/users/get-tool-system-prompt-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
@@ -25,7 +23,7 @@ test.describe('PUT /api/v1/users/tool-system-prompt', () => {
   ];
 
   for (const { name, prompt } of validCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))(`should persist ${name} - 200`, async ({ account }) => {
+    test(`should persist ${name} - 200`, async ({ account }) => {
       // given
       const { token } = account;
 
@@ -41,7 +39,7 @@ test.describe('PUT /api/v1/users/tool-system-prompt', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should restore the default when the override is cleared - 200', async ({ account }) => {
+  test('should restore the default when the override is cleared - 200', async ({ account }) => {
     // given
     const { token } = account;
     const initial = await getClient.get(token);
@@ -60,7 +58,7 @@ test.describe('PUT /api/v1/users/tool-system-prompt', () => {
     expect(await restored.json()).toEqual(defaultPrompt);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject an overlong prompt without changing the stored value - 400', async ({ account }) => {
+  test('should reject an overlong prompt without changing the stored value - 400', async ({ account }) => {
     // given
     const { token } = account;
     const prompt = 'Keep this override';
@@ -77,7 +75,7 @@ test.describe('PUT /api/v1/users/tool-system-prompt', () => {
     expect(await stored.json()).toEqual({ toolSystemPrompt: prompt });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized requests - 401', async ({ account }) => {
+  test('should reject unauthorized requests - 401', async ({ account }) => {
     // given
     const cases = unauthorizedCases(account.token);
     const original = await getClient.get(account.token);

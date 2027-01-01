@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { ForgotPasswordClient } from '../../../clients/users/forgot-password-client';
 import { GetEmailEventsClient } from '../../../clients/users/get-email-events-client';
 import type { EmailEventDto } from '../../../types/account';
@@ -20,7 +18,7 @@ test.describe('POST /api/v1/users/password/forgot', () => {
   });
 
   for (const field of ['username', 'email'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))(`should accept a reset request by ${field} and record its email event - 202`, async ({ account }) => {
+    test(`should accept a reset request by ${field} and record its email event - 202`, async ({ account }) => {
       // given
       const identifier = account.user[field];
 
@@ -42,7 +40,7 @@ test.describe('POST /api/v1/users/password/forgot', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, []))('should accept an unknown identifier with the generic message and no usable token - 202', async () => {
+  test('should accept an unknown identifier with the generic message and no usable token - 202', async () => {
     // given
     const identifier = `unknown-${randomUUID()}@example.com`;
 
@@ -56,7 +54,7 @@ test.describe('POST /api/v1/users/password/forgot', () => {
     expect(body.token ?? null).toBeNull();
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, []))('should reject an empty identifier - 400', async () => {
+  test('should reject an empty identifier - 400', async () => {
     // given
     const payload = { identifier: '' };
 

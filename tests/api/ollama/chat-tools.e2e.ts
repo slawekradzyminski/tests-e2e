@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { ChatToolsClient } from '../../../clients/ollama/chat-tools-client';
 import { ToolDefinitionsClient } from '../../../clients/ollama/tool-definitions-client';
 import { GetProductByIdClient } from '../../../clients/products/get-product-by-id-client';
@@ -25,7 +23,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     products = new GetProductByIdClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should execute a catalog lookup and stream the canned assistant answer - 200', async ({ account }) => {
+  test('should execute a catalog lookup and stream the canned assistant answer - 200', async ({ account }) => {
     // given
     const available = await definitions.get(account.token);
     expect(available.status()).toBe(200);
@@ -47,7 +45,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     expectNoChatThinking(response);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should execute two tools in order and return the real backend snapshot - 200', async ({ account }) => {
+  test('should execute two tools in order and return the real backend snapshot - 200', async ({ account }) => {
     // given: the fixed mock scenario requests seeded product 1; read its current values.
     const available = await definitions.get(account.token);
     expect(available.status()).toBe(200);
@@ -70,7 +68,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     expectAssistantAnswerAfterTools(response, iphone.text);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject an empty tool list before streaming - 400', async ({ account }) => {
+  test('should reject an empty tool list before streaming - 400', async ({ account }) => {
     // given
     const payload = { model, messages: [{ role: 'user', content: beauty.prompt }], tools: [] };
 
@@ -81,7 +79,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     expectJsonError(response, 400, { error: 'At least one tool definition is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject missing model and history - 400', async ({ account }) => {
+  test('should reject missing model and history - 400', async ({ account }) => {
     // given
     const payload = {};
 
@@ -92,7 +90,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     expectJsonError(response, 400, { model: 'must not be blank', messages: 'At least one message is required' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject an invalid message role - 400', async ({ account }) => {
+  test('should reject an invalid message role - 400', async ({ account }) => {
     // given
     const payload = { model, messages: [{ role: 'invalid', content: beauty.prompt }] };
 
@@ -103,7 +101,7 @@ test.describe('POST /api/v1/ollama/chat/tools', () => {
     expectJsonError(response, 400, { 'messages[0].role': "Role must be either 'system', 'user', 'assistant' or 'tool'" });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject unauthorized tool chat - 401', async ({ account }) => {
+  test('should reject unauthorized tool chat - 401', async ({ account }) => {
     // given
     const payload = { model, messages: [{ role: 'user', content: beauty.prompt }] };
     for (const { name, token, message } of unauthorizedCases(account.token)) {

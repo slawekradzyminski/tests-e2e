@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/product';
+import { fixtures as testFixtures } from '../../../fixtures/api/product';
 import { GetProductsClient } from '../../../clients/products/get-products-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 
@@ -17,7 +15,7 @@ test.describe('GET /api/v1/products', () => {
   });
 
   for (const role of ['admin', 'client'] as const) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken","account"]))(`should read the product as ${role} - 200`, async ({ product, adminToken, account }) => {
+    test(`should read the product as ${role} - 200`, async ({ product, adminToken, account }) => {
       // given
       const token = role === 'admin' ? adminToken : account.token;
 
@@ -32,7 +30,7 @@ test.describe('GET /api/v1/products', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject unauthorized requests - 401', async ({ adminToken }) => {
+  test('should reject unauthorized requests - 401', async ({ adminToken }) => {
     // given
 
     for (const { name, token, message } of unauthorizedCases(adminToken)) {

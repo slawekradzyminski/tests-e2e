@@ -1,7 +1,7 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
 import { randomUUID } from 'node:crypto';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from './authenticated';
+import { fixtures as baseFixtures } from './authenticated';
 import { APP_BASE_URL } from '../../test-config';
 import { CreateProductClient } from '../../clients/products/create-product-client';
 import { UpdateProductClient } from '../../clients/products/update-product-client';
@@ -77,7 +77,6 @@ export const fixtures = { ...baseFixtures, ...{
     await use(await response.json());
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, shop: ["request","account","adminToken"], unavailableCart: ["request","seededCart","adminToken"], deletedProduct: ["request","product","adminToken"], otherCartProduct: ["request","shop","account"], product: ["shop"], seededCart: ["request","product","account"], order: ["request","seededCart","account"] };
 
 export const fixturesAdmin = { ...fixtures, ...{
   storageState: async ({ adminSession }, use) => {
@@ -88,4 +87,3 @@ export const fixturesAdmin = { ...fixtures, ...{
     ] }] });
   },
 } } satisfies FixtureRegistry;
-export const dependenciesAdmin = {  ...dependencies, storageState: ["adminSession"] };

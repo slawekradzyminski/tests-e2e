@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { RefreshClient } from '../../../clients/users/refresh-client';
 import { CurrentUserClient } from '../../../clients/users/current-user-client';
 import { expectLoginJwt } from '../../../validators/jwt-validator';
@@ -20,7 +18,7 @@ test.describe('POST /api/v1/users/refresh', () => {
     currentUserClient = new CurrentUserClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should rotate tokens without requiring an access token - 200', async ({ account }) => {
+  test('should rotate tokens without requiring an access token - 200', async ({ account }) => {
     // given
     const { refreshToken, user } = account;
 
@@ -52,7 +50,7 @@ test.describe('POST /api/v1/users/refresh', () => {
   ];
 
   for (const { name, data } of invalidBodies) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, []))(`should reject ${name} - 400`, async () => {
+    test(`should reject ${name} - 400`, async () => {
       // given
       const payload = data;
 
@@ -65,7 +63,7 @@ test.describe('POST /api/v1/users/refresh', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject invalid, wrong-type and consumed tokens - 401', async ({ account }) => {
+  test('should reject invalid, wrong-type and consumed tokens - 401', async ({ account }) => {
     // given
     const { refreshToken, token } = account;
     expect((await client.refresh(refreshToken)).status()).toBe(200);

@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { DeleteProductClient } from '../../../clients/products/delete-product-client';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/product';
+import { fixtures as testFixtures } from '../../../fixtures/api/product';
 import { UpdateProductClient } from '../../../clients/products/update-product-client';
 import { GetProductByIdClient } from '../../../clients/products/get-product-by-id-client';
 import { ProductGenerator } from '../../../generators/product-generator';
@@ -29,7 +27,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     { name: 'maximum text boundaries', payload: { name: 'x'.repeat(100), description: 'x'.repeat(1000), imageUrl: '' } },
   ];
   for (const { name, payload } of updates) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))(`should persist ${name} as admin - 200`, async ({ product, adminToken }) => {
+    test(`should persist ${name} as admin - 200`, async ({ product, adminToken }) => {
       // given
       const expected = { ...product, ...payload, updatedAt: expect.any(String) };
 
@@ -54,7 +52,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     { name: 'invalid image URL', patch: { imageUrl: 'ftp://example.com' }, error: { imageUrl: 'Image URL must be a valid URL or empty' } },
   ];
   for (const { name, patch, error } of invalidCases) {
-    test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))(`should reject ${name} - 400`, async ({ product, adminToken }) => {
+    test(`should reject ${name} - 400`, async ({ product, adminToken }) => {
       // given
       const payload = ProductGenerator.generate(patch);
       const token = adminToken;
@@ -71,7 +69,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     });
   }
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should reject a nonnumeric identifier - 400', async ({ adminToken }) => {
+  test('should reject a nonnumeric identifier - 400', async ({ adminToken }) => {
     // given
     const token = adminToken;
     const payload = { price: 5 };
@@ -84,7 +82,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     expect(await response.json()).toEqual({ error: 'For input string: "abc"' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))('should reject unauthorized requests - 401', async ({ product, adminToken }) => {
+  test('should reject unauthorized requests - 401', async ({ product, adminToken }) => {
     // given
     const payload = ProductGenerator.generate();
 
@@ -103,7 +101,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     expect(await stored.json()).toEqual(product);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","account","adminToken"]))('should forbid a regular client without changing the catalog - 403', async ({ product, account, adminToken }) => {
+  test('should forbid a regular client without changing the catalog - 403', async ({ product, account, adminToken }) => {
     // given
     const token = account.token;
     const payload = ProductGenerator.generate();
@@ -119,7 +117,7 @@ test.describe('PUT /api/v1/products/{id}', () => {
     expect(await stored.json()).toEqual(product);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["product","adminToken"]))('should return not found for a deleted product - 404', async ({ product, adminToken }) => {
+  test('should return not found for a deleted product - 404', async ({ product, adminToken }) => {
     // given
     const token = adminToken;
     const payload = { price: 5 };

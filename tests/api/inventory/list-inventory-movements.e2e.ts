@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/inventory';
+import { fixtures as testFixtures } from '../../../fixtures/api/inventory';
 import { AdjustInventoryClient } from '../../../clients/inventory/adjust-inventory-client';
 import { ListInventoryMovementsClient } from '../../../clients/inventory/list-inventory-movements-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
@@ -20,7 +18,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}/movements', () => {
     adjustmentClient = new AdjustInventoryClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should return the fixture product movement history - 200', async ({ inventoryProduct, adminToken }) => {
+  test('should return the fixture product movement history - 200', async ({ inventoryProduct, adminToken }) => {
     // given
     const product = inventoryProduct;
 
@@ -41,7 +39,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}/movements', () => {
     ]));
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should paginate movements newest first without duplicates - 200', async ({ inventoryProduct, adminToken }) => {
+  test('should paginate movements newest first without duplicates - 200', async ({ inventoryProduct, adminToken }) => {
     // given
     const requestId = randomUUID();
     const adjustment = await adjustmentClient.adjust(inventoryProduct.id, { delta: 1, reason: 'History pagination', requestId }, adminToken);
@@ -64,7 +62,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}/movements', () => {
     expect(second.content[0].id).not.toBe(movement.id);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","adminToken"]))('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
+  test('should reject unauthenticated requests - 401', async ({ inventoryProduct, adminToken }) => {
     // given
     for (const { name, token, message } of unauthorizedCases(adminToken)) {
       await scenarioStep(name, async () => {
@@ -78,7 +76,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}/movements', () => {
     }
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["inventoryProduct","account"]))('should forbid a regular client - 403', async ({ inventoryProduct, account }) => {
+  test('should forbid a regular client - 403', async ({ inventoryProduct, account }) => {
     // given
     const token = account.token;
 
@@ -91,7 +89,7 @@ test.describe('GET /api/v1/admin/inventory/{productId}/movements', () => {
   });
 
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should report a missing product - 404', async ({ adminToken }) => {
+  test('should report a missing product - 404', async ({ adminToken }) => {
     // given
     const productId = -1;
 

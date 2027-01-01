@@ -1,10 +1,8 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/api/commerce';
+import { fixtures as testFixtures } from '../../../fixtures/api/commerce';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
 import { ClearCartClient } from '../../../clients/cart/clear-cart-client';
 import { AddCartItemClient } from '../../../clients/cart/add-cart-item-client';
@@ -25,7 +23,7 @@ test.describe('DELETE /api/v1/cart', () => {
     product = new GetProductByIdClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should clear only the caller cart without changing stock - 204', async ({ commerce }) => {
+  test('should clear only the caller cart without changing stock - 204', async ({ commerce }) => {
     // given
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.user.token)).status()).toBe(200);
     expect((await add.add({ productId: commerce.product.id, quantity: 2 }, commerce.other.token)).status()).toBe(200);
@@ -43,7 +41,7 @@ test.describe('DELETE /api/v1/cart', () => {
     expect((await storedProduct.json()).stockQuantity).toBe(5);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should allow clearing an empty cart repeatedly - 204', async ({ commerce }) => {
+  test('should allow clearing an empty cart repeatedly - 204', async ({ commerce }) => {
     // given
     expect((await clear.clear(commerce.user.token)).status()).toBe(204);
 
@@ -55,7 +53,7 @@ test.describe('DELETE /api/v1/cart', () => {
     expect(await response.text()).toBe('');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["commerce"]))('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
+  test('should reject missing, invalid and tampered credentials - 401', async ({ commerce }) => {
     // given
     const token = commerce.user.token;
     for (const { name, token: rejectedToken, message } of unauthorizedCases(token)) {

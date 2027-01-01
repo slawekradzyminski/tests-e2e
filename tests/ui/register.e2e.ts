@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../support/http';
-import { requestFixture, selectFixtures } from '../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../fixtures/ui/registration';
+import { withFixtures } from '../../support/fixtures';
+const test = withFixtures(testFixtures);
+import { fixtures as testFixtures } from '../../fixtures/ui/registration';
 
 test.describe('Registration screen', () => {
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["registerPage","loginPage","registrationUser"]))('creates an account that can sign in', { tags: ['ai', 'scale'] }, async ({ registerPage, loginPage, registrationUser, agent }) => {
+  test('creates an account that can sign in', { tags: ['ai', 'scale'] }, async ({ registerPage, loginPage, registrationUser, agent }) => {
     // given
     await registerPage.open();
     await registerPage.fillDetails(registrationUser);
@@ -19,7 +17,7 @@ test.describe('Registration screen', () => {
     await loginPage.expectMeaning(agent, 'empty');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["registerPage"]))('requires account details before registration', { tags: ['ai', 'scale'] }, async ({ registerPage, agent }) => {
+  test('requires account details before registration', { tags: ['ai', 'scale'] }, async ({ registerPage, agent }) => {
     // given
     await registerPage.open();
 
@@ -32,7 +30,7 @@ test.describe('Registration screen', () => {
     await registerPage.expectMeaning(agent, 'required');
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["registerPage","existingRegistrationUser"]))('rejects an existing username', { tags: ['ai', 'scale'] }, async ({ registerPage, existingRegistrationUser, agent }) => {
+  test('rejects an existing username', { tags: ['ai', 'scale'] }, async ({ registerPage, existingRegistrationUser, agent }) => {
     // given
     await registerPage.open();
     await registerPage.fillDetails({ ...existingRegistrationUser, email: `other_${existingRegistrationUser.email}` });
@@ -46,7 +44,7 @@ test.describe('Registration screen', () => {
     await registerPage.expectUrl();
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["registerPage","loginPage"]))('opens sign in for an existing account', { tags: ['ai', 'scale'] }, async ({ registerPage, loginPage, agent }) => {
+  test('opens sign in for an existing account', { tags: ['ai', 'scale'] }, async ({ registerPage, loginPage, agent }) => {
     // given
     await registerPage.open();
 

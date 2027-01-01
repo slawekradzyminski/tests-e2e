@@ -1,11 +1,9 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures(testFixtures);
 async function scenarioStep(_name: string, action: () => Promise<void>) { await action(); }
 import { randomUUID } from 'node:crypto';
 import { expect } from 'e2e';
-import { fixtures as testFixtures, dependencies as testDependencies } from '../../../fixtures/shared/account';
+import { fixtures as testFixtures } from '../../../fixtures/shared/account';
 import { UpdateUserClient } from '../../../clients/users/update-user-client';
 import { LoginClient } from '../../../clients/users/login-client';
 import { unauthorizedCases } from '../test-data/unauthorized-cases';
@@ -23,7 +21,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     loginClient = new LoginClient(request);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should update the owner profile without changing privileges - 200', async ({ account }) => {
+  test('should update the owner profile without changing privileges - 200', async ({ account }) => {
     // given
     const data = {
       email: `updated-${randomUUID()}@example.com`,
@@ -52,7 +50,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     expect((await loginClient.login({ username: account.user.username, password: data.password })).status()).toBe(422);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken","createAccount"]))('should allow an administrator to edit another account - 200', async ({ adminToken, createAccount }) => {
+  test('should allow an administrator to edit another account - 200', async ({ adminToken, createAccount }) => {
     // given
     const other = await createAccount();
 
@@ -71,7 +69,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     expect(await persisted.json()).toMatchObject({ firstName: 'AdminFirst', lastName: 'AdminLast' });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject invalid profile fields without changing the profile - 400', async ({ account }) => {
+  test('should reject invalid profile fields without changing the profile - 400', async ({ account }) => {
     // given
     const original = await currentUserClient.getMe(account.token);
     expect(original.status()).toBe(200);
@@ -95,7 +93,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     expect(await unchanged.json()).toEqual(originalBody);
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account"]))('should reject missing, invalid and tampered credentials without mutation - 401', async ({ account }) => {
+  test('should reject missing, invalid and tampered credentials without mutation - 401', async ({ account }) => {
     // given
     const payload = { email: account.user.email, firstName: 'UnauthorizedChange' };
 
@@ -114,7 +112,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     expect(await unchanged.json()).toMatchObject({ email: account.user.email, firstName: account.user.firstName });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["account","createAccount"]))('should reject a client editing another account - 403', async ({ account, createAccount }) => {
+  test('should reject a client editing another account - 403', async ({ account, createAccount }) => {
     // given
     const other = await createAccount();
 
@@ -137,7 +135,7 @@ test.describe('PUT /api/v1/users/{username}', () => {
     });
   });
 
-  test.extend<Record<string, any>>(selectFixtures(testFixtures, testDependencies, ["adminToken"]))('should return not found for a missing account - 404', async ({ adminToken }) => {
+  test('should return not found for a missing account - 404', async ({ adminToken }) => {
     // given
     const missing = `missing-profile-${randomUUID()}`;
 

@@ -1,6 +1,6 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from '../shared/account';
+import { fixtures as baseFixtures } from '../shared/account';
 import { CreateProductClient } from '../../clients/products/create-product-client';
 import { DeleteProductClient } from '../../clients/products/delete-product-client';
 import { ProductGenerator } from '../../generators/product-generator';
@@ -28,4 +28,3 @@ export const fixtures = { ...baseFixtures, ...{
     await use(product);
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, trackProduct: ["request","adminToken"], product: ["request","adminToken","trackProduct"] };

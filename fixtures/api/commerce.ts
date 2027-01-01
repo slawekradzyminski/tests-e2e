@@ -1,6 +1,6 @@
-import { requestFixture, pageFixture, type FixtureRegistry } from '../../support/fixtures';
+import { type FixtureRegistry } from '../../support/fixtures';
 import { expect } from 'e2e';
-import { fixtures as baseFixtures, dependencies as baseDependencies } from '../shared/admin';
+import { fixtures as baseFixtures } from '../shared/admin';
 import { SignupClient } from '../../clients/users/signup-client';
 import { LoginClient } from '../../clients/users/login-client';
 import { DeleteUserClient } from '../../clients/users/delete-user-client';
@@ -63,4 +63,3 @@ export const fixtures = { ...baseFixtures, ...{
     await use(await response.json());
   },
 } } satisfies FixtureRegistry;
-export const dependencies = {  ...baseDependencies, commerce: ["request","adminToken"], order: ["request","commerce"] };

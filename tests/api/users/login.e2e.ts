@@ -1,7 +1,5 @@
-import { test as runner } from '@e2e-dev/web';
-import { HttpClient } from '../../../support/http';
-import { requestFixture, selectFixtures } from '../../../support/fixtures';
-const test = runner.extend<{ request: HttpClient }>({ request: requestFixture });
+import { withFixtures } from '../../../support/fixtures';
+const test = withFixtures();
 import { expect } from 'e2e';
 import { LoginClient } from '../../../clients/users/login-client';
 import { expectSuccessfulLogin } from '../../../validators/login-response-validator';
